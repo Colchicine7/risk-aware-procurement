@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+rerun.ipynb
+.DS_Store
+Thumbs.db
