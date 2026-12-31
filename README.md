@@ -59,9 +59,9 @@ $$
 
 Across the whole order, **USD 1.51 per ton** above minimum cost closes 87% of the risk gap. The final 13% costs another **USD 4.65**. [Static frontier](assets/efficient_frontier.png)
 
-## Does a better forecast change the order?
+## How forecasts guide sourcing
 
-In 35 rolling predictions for 2018–2024, the last observed price gave a lower mean absolute error than exponential smoothing ($\alpha=0.5$), 46.43 versus 56.63 USD per ton. Switching from the prespecified smoother to the last price shifts any balanced share by at most **0.82 percentage points**.
+In 35 rolling predictions for 2018–2024, the last observed price gave a lower mean absolute error than exponential smoothing ($\alpha=0.5$), 46.43 versus 56.63 USD per ton. For the 2025 plan, I combine each region’s forecast price with its freight rate. This lets the buyer compare suppliers on delivered cost, then weigh those costs against the risk of relying on regions whose prices tend to rise together.
 
 This retrospective test includes annual estimates and preliminary 2024 flows. Grain mix and shared estimation factors can affect measured co-movement. National rates may differ from local bids or overlap with freight in shipment values.
 
