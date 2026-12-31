@@ -12,27 +12,18 @@ From minimum cost to balanced, **10.71 percentage points** shift from Rest of MD
 
 The buyer is hypothetical. I use [Freight Analysis Framework](https://faf.ornl.gov/faf5/) truck shipments to Rest of Delaware for historical shares and 2012–2024 unit values as price proxies. Costs use **2024 USD per US ton (2,000 lb)**.
 
-The buyer splits a fixed grain order among five regions. Each region $i$ supplies a share $w_i$ up to its limit $u_i$. For each risk weight $\lambda\in[0,1]$, I solve
+The buyer chooses each region’s share $w_i$ of a fixed order, subject to its supply limit $u_i$. The two objectives are delivered cost $C(w)$ and price risk $R(w)$.
 
 ```math
 \begin{aligned}
-\underset{w\in\mathbb{R}^{5}}{\text{minimize}}\quad
-& (1-\lambda)\,
-  \underbrace{\frac{\sum_{i=1}^{5} w_i(\hat p_i+f_i)-C_c}{C_r-C_c}}_{\text{Normalized delivered cost}}
-  + \lambda\,
-  \underbrace{\frac{\sqrt{w^\top\Sigma w}-R_r}{R_c-R_r}}_{\text{Normalized price risk}}
-  \\[8pt]
-\text{subject to}\quad
-& \sum_{i=1}^{5} w_i=1, \\[4pt]
+\text{minimize}\quad & C(w)=\sum_{i=1}^{5} w_i(\hat p_i+f_i) \\[6pt]
+\text{minimize}\quad & R(w)=\sqrt{w^\top\Sigma w} \\[8pt]
+\text{s.t.}\quad & \sum_{i=1}^{5}w_i=1, \\[4pt]
 & 0\le w_i\le u_i,\qquad i=1,\ldots,5.
 \end{aligned}
 ```
 
-Delivered cost combines each region’s forecast price $\hat p_i$ and truck freight $f_i$ per ton. Price risk is the standard deviation of the weighted sum of log prices, with $\Sigma$ estimated by Ledoit–Wolf shrinkage.
-
-The minimum-cost plan has cost and risk $(C_c,R_c)$, and the minimum-risk plan has $(C_r,R_r)$. Each normalized term is zero at its own optimum and one at the opposite endpoint.
-
-I solve this convex program at 21 evenly spaced values of $\lambda$ using SciPy (HiGHS and SLSQP). The balanced plan ($\lambda=0.35$) is closest to the normalized ideal $(0,0)$ in Euclidean distance. I check feasibility and optimality gaps for every solution.
+Here $\hat p_i$ is the forecast purchase price and $f_i$ is truck freight per ton. I estimate the covariance matrix $\Sigma$ of regional log prices using Ledoit–Wolf shrinkage.
 
 ## What changes for the buyer?
 
