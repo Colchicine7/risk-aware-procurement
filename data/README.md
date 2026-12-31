@@ -32,7 +32,7 @@ The screen matches origin–destination pairs across both vintages, excludes wit
 
 Band widths scale with order shares. The map smooths curves and offsets parallel bands to show where routes coincide. Moving marks indicate direction and relative volume. Distances use the original network. These paths are modeled routes between FAF zone nodes.
 
-The smallest fraction that must change origin between two allocations is half the sum of the absolute share differences. The dot map rounds both allocations to 1,000 dots by largest remainders. The labels use full-precision shares. Moving dots represent reassigned orders, and *pp* denotes percentage points.
+The smallest fraction that must change origin between two allocations is half the sum of the absolute share differences. The dot map rounds both allocations to 1,000 dots by largest remainders. The labels use full-precision shares. Moving dots represent the reassigned share. For example, +16.45% means that the region gains 16.45% of the entire order.
 
 The frontier uses 4,001 risk weights to draw the curve. The highlighted balanced allocation comes from the 21 weights in the notebook. The 87% and 13% refer to the risk gap between the two efficient endpoints.
 

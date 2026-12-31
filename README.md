@@ -38,7 +38,7 @@ Each row uses the same forecasts and rates. Totals use unrounded costs. Risk is 
 
 ![Red dots mark orders changing origin.](assets/reallocation.gif)
 
-At least **25.06% of the order** changes origin from historical to balanced. One dot represents about 0.1% of demand. [Static allocation](assets/reallocation.png)
+At least **25.06% of the order** changes origin from historical to balanced. Signed percentages show how much of the whole order each region gains or loses. [Static allocation](assets/reallocation.png)
 
 **Verify capacity first.** The Philadelphia region’s Pennsylvania lane carried only 10.1 tons in 2024. The balanced plan assigns it 16.45% of demand. Capping it at its historical share and reoptimizing cuts savings to **USD 1.43 per ton**.
 
