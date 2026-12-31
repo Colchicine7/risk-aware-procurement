@@ -1,60 +1,79 @@
 # Risk-Aware Procurement Optimization for Food Supply Chains
 
-*Balancing delivered costs and price uncertainty in agricultural supply chains.*
+How should a Delaware food manufacturer split a grain order among five regions? In this 2025 case study, the balanced plan lowers modeled delivered cost by **USD 4.29 per ton (2.03%)** and price risk by **3.22%** relative to 2024 sourcing shares.
 
-How should a Delaware food manufacturer split a grain order among five regions? Compared with historical sourcing, a balanced mix lowers expected delivered cost by **USD 4.29 per short ton (2.03%)** and price risk by **3.22%**.
+[Executed notebook](procurement_optimization.ipynb) · [Data and sources](data/README.md) · [Static map](assets/sourcing_network.png)
 
-[Read the executed notebook](procurement_optimization.ipynb) · [Inspect the data](data/README.md) · [View the static map](assets/sourcing_network.png)
+![The Maryland route narrows as New Jersey gains share.](assets/sourcing_network.gif)
 
-![The 44-mile Maryland route narrows as the 160-mile New Jersey route gains share.](assets/sourcing_network.gif)
+From minimum cost to balanced, **10.71 percentage points** shift from Rest of MD to the New Jersey part of Philadelphia. New Jersey prices fluctuate more on their own but move less closely with the cheapest mix. Band width shows order share.
 
-The map starts with the cheapest mix. As the buyer gives price stability more weight, **10.71 percentage points shift from Rest of MD to the New Jersey part of the Philadelphia region**. Band width represents the share of the order. Colors run side by side where modeled highway paths converge.
+## The procurement decision
+
+The buyer is hypothetical. I use [Freight Analysis Framework](https://faf.ornl.gov/faf5/) truck shipments to Rest of Delaware for historical shares and 2012–2024 unit values as price proxies. Costs use **2024 USD per US ton (2,000 lb)**.
+
+Choose each origin’s share $w_i$ up to its regional supply limit $u_i$. Forecast price $\hat p_i$ plus truck freight $f_i$ gives delivered cost per ton. Price risk is the standard deviation of the weighted sum of log prices, using a Ledoit–Wolf covariance estimate $\Sigma$.
+
+$$
+C(w)=\sum_i w_i(\hat p_i+f_i),\qquad R(w)=\sqrt{w^\top\Sigma w}.
+$$
+
+Subscripts $c$ and $r$ denote the minimum-cost and minimum-risk solutions. I scale each objective by the gap between these endpoints and solve
+
+$$
+\min_w\ (1-\lambda)\frac{C(w)-C_c}{C_r-C_c}
++\lambda\frac{R(w)-R_r}{R_c-R_r}
+\quad\text{s.t.}\quad \sum_i w_i=1,\quad 0\le w_i\le u_i.
+$$
+
+I solve this convex program for 21 evenly spaced weights from 0 to 1 using SciPy (HiGHS and SLSQP). The balanced plan ($\lambda=0.35$) minimizes Euclidean distance to the normalized ideal $(0,0)$ on this grid. I check feasibility and optimality gaps for every solution.
 
 ## What changes for the buyer?
 
-I model a hypothetical buyer in Rest of Delaware. The benchmark uses 2024 cereal grain shipments by truck from five eligible Freight Analysis Framework (FAF) zones. I hold demand, price forecasts and freight rates fixed across all four allocations.
-
-| Allocation | Procurement | Freight | Delivered cost | Price risk |
+| Allocation | Purchase price | Freight | Delivered cost | Price risk |
 |:--|--:|--:|--:|--:|
 | Historical | 201.16 | 10.44 | 211.59 | 0.23855 |
 | Minimum cost | 195.74 | 10.06 | 205.79 | 0.23581 |
 | Minimum risk | 199.77 | 12.18 | 211.95 | 0.23013 |
 | **Balanced** | **195.81** | **11.50** | **207.31** | **0.23086** |
 
-Costs are in 2024 USD per short ton. Price risk is the standard deviation of a weighted sum of log prices. Totals and changes use unrounded values.
+Each row uses the same forecasts and rates. Totals use unrounded costs. Risk is dimensionless.
 
-![Red dots mark the 25.06% of the grain order that changes origin.](assets/reallocation.gif)
+![Red dots mark orders changing origin.](assets/reallocation.gif)
 
-Moving from the historical pattern to the balanced mix requires changing the origin of at least **25.06% of the order**. The largest share falls from 64.25% to 42.02%. Each dot represents about 0.1% of demand. [View the static allocation](assets/reallocation.png)
+At least **25.06% of the order** changes origin from historical to balanced. One dot represents about 0.1% of demand. [Static allocation](assets/reallocation.png)
 
-**Check capacity before contracting.** The Delaware and Pennsylvania parts of the Philadelphia region both reach their modeled limits. The Pennsylvania lane carried only about ten short tons in the benchmark year. Verify available volumes, grain specifications and delivered quotes before assigning it 16.45% of the order.
+**Verify capacity first.** The Philadelphia region’s Pennsylvania lane carried only 10.1 tons in 2024. The balanced plan assigns it 16.45% of demand. Capping it at its historical share and reoptimizing cuts savings to **USD 1.43 per ton**.
 
-## How much is lower risk worth?
+## What makes lower risk expensive?
 
-![The frontier flattens as sourcing expands from three regions to five.](assets/efficient_frontier.gif)
+[USDA](https://agtransport.usda.gov/Transportation-Costs/Quarterly-Grain-Truck-Rates/fxkn-2w9c) reports quarterly truck-mile rates at 25, 100 and 200 miles. I multiply each of the 12 national rates for 2024 by distance and divide by the [27.5-ton payload](https://www.ams.usda.gov/sites/default/files/media/GTOR4thQtr2024.pdf#page=6). A least-squares fit to these haul costs gives freight for $d_i$ [highway miles](https://ops.fhwa.dot.gov/freight/freight_analysis/faf/index.htm).
 
-Starting from minimum cost, an extra **USD 1.51 per short ton** buys 87% of the risk reduction available between the two endpoints. The remaining 13% costs another **USD 4.65**. The open circle marks the historical benchmark. [View the static frontier](assets/efficient_frontier.png)
+$$
+f_i=3.437838+0.115916\,d_i \quad \text{USD per ton}.
+$$
 
-## Method and data
+**Freight explains 95% of the premium** in the opening map. Buying a ton from New Jersey instead of Rest of MD adds USD 0.71 to its purchase price. The extra 116 miles add USD 13.43 in freight.
 
-I forecast shipment unit values from [FAF4](https://www.bts.gov/faf/faf4) and [FAF5](https://faf.ornl.gov/faf5/) using simple exponential smoothing. In rolling tests, the last observed price had lower mean absolute error (46.43 versus 56.63). I retain the prespecified smoother for the decision exercise.
+![Efficient frontier and regional shares as the buyer prioritizes risk.](assets/efficient_frontier.gif)
 
-I fit [USDA grain truck rates](https://agtransport.usda.gov/Transportation-Costs/Quarterly-Grain-Truck-Rates/fxkn-2w9c) to distance and apply the estimates to [FAF highway network](https://ops.fhwa.dot.gov/freight/freight_analysis/faf/index.htm) paths. Ledoit–Wolf shrinkage stabilizes the covariance estimate. I solve 21 weighted cost–risk problems and select the allocation closest to the normalized ideal.
+Across the whole order, **USD 1.51 per ton** above minimum cost closes 87% of the risk gap. The final 13% costs another **USD 4.65**. [Static frontier](assets/efficient_frontier.png)
+
+## Does a better forecast change the order?
+
+In 35 rolling predictions for 2018–2024, the last observed price gave a lower mean absolute error than exponential smoothing ($\alpha=0.5$), 46.43 versus 56.63 USD per ton. Switching from the prespecified smoother to the last price shifts any balanced share by at most **0.82 percentage points**.
+
+This retrospective test includes annual estimates and preliminary 2024 flows. Grain mix and shared estimation factors can affect measured co-movement. National rates may differ from local bids or overlap with freight in shipment values.
 
 ## Reproduce the analysis
 
-Install the dependencies from the repository root in a fresh Python 3.12 environment.
+Run from the repository root in a fresh Python 3.12 environment.
 
 ```bash
 python -m pip install -r requirements.txt
+python -m IPython procurement_optimization.ipynb
 ```
 
-Open `procurement_optimization.ipynb` in Jupyter or VS Code, select the environment as the kernel and run all cells in order. The notebook recalculates the results from three local CSV files. The pre-rendered figures show the reference run and stay fixed when inputs change.
+The terminal prints key results. Run all cells in Jupyter to inspect the tables. The figures show the reference run.
 
-## Limitations
-
-This retrospective exercise uses 2012–2024 data, including annual estimates and preliminary 2024 flows. Differences in grain mix, common estimation factors and a change in FAF vintage can affect measured co-movement. Regional supply limits cannot establish firm-level capacity. National freight estimates may differ from quotes or overlap with charges embedded in shipment values.
-
-## Research background
-
-I adapted this case from collaborative doctoral research on food sourcing, portfolio risk and transportation networks.
+Adapted from collaborative doctoral research on food sourcing, portfolio risk and transportation networks.
