@@ -12,21 +12,27 @@ From minimum cost to balanced, **10.71 percentage points** shift from Rest of MD
 
 The buyer is hypothetical. I use [Freight Analysis Framework](https://faf.ornl.gov/faf5/) truck shipments to Rest of Delaware for historical shares and 2012–2024 unit values as price proxies. Costs use **2024 USD per US ton (2,000 lb)**.
 
-Choose each origin’s share $w_i$ up to its regional supply limit $u_i$. Forecast price $\hat p_i$ plus truck freight $f_i$ gives delivered cost per ton. Price risk is the standard deviation of the weighted sum of log prices, using a Ledoit–Wolf covariance estimate $\Sigma$.
+The buyer splits a fixed grain order among five regions. Each region $i$ supplies a share $w_i$ up to its limit $u_i$. For each risk weight $\lambda\in[0,1]$, I solve
 
-$$
-C(w)=\sum_i w_i(\hat p_i+f_i),\qquad R(w)=\sqrt{w^\top\Sigma w}.
-$$
+```math
+\begin{aligned}
+\underset{w\in\mathbb{R}^{5}}{\text{minimize}}\quad
+& (1-\lambda)\,
+  \underbrace{\frac{\sum_{i=1}^{5} w_i(\hat p_i+f_i)-C_c}{C_r-C_c}}_{\text{Normalized delivered cost}}
+  + \lambda\,
+  \underbrace{\frac{\sqrt{w^\top\Sigma w}-R_r}{R_c-R_r}}_{\text{Normalized price risk}}
+  \\[8pt]
+\text{subject to}\quad
+& \sum_{i=1}^{5} w_i=1, \\[4pt]
+& 0\le w_i\le u_i,\qquad i=1,\ldots,5.
+\end{aligned}
+```
 
-Subscripts $c$ and $r$ denote the minimum-cost and minimum-risk solutions. I scale each objective by the gap between these endpoints and solve
+Delivered cost combines each region’s forecast price $\hat p_i$ and truck freight $f_i$ per ton. Price risk is the standard deviation of the weighted sum of log prices, with $\Sigma$ estimated by Ledoit–Wolf shrinkage.
 
-$$
-\min_w\ (1-\lambda)\frac{C(w)-C_c}{C_r-C_c}
-+\lambda\frac{R(w)-R_r}{R_c-R_r}
-\quad\text{s.t.}\quad \sum_i w_i=1,\quad 0\le w_i\le u_i.
-$$
+The minimum-cost plan has cost and risk $(C_c,R_c)$, and the minimum-risk plan has $(C_r,R_r)$. Each normalized term is zero at its own optimum and one at the opposite endpoint.
 
-I solve this convex program for 21 evenly spaced weights from 0 to 1 using SciPy (HiGHS and SLSQP). The balanced plan ($\lambda=0.35$) minimizes Euclidean distance to the normalized ideal $(0,0)$ on this grid. I check feasibility and optimality gaps for every solution.
+I solve this convex program at 21 evenly spaced values of $\lambda$ using SciPy (HiGHS and SLSQP). The balanced plan ($\lambda=0.35$) is closest to the normalized ideal $(0,0)$ in Euclidean distance. I check feasibility and optimality gaps for every solution.
 
 ## What changes for the buyer?
 
