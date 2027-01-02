@@ -73,4 +73,4 @@ python -m IPython procurement_optimization.ipynb
 
 The terminal prints key results. Run all cells in Jupyter to inspect the tables. The figures show the reference run.
 
-Adapted from collaborative doctoral research on food sourcing, portfolio risk and transportation networks.
+Our doctoral research examines food sourcing, portfolio risk and transportation networks across the United States. The Delaware case study illustrates one part of that work. We are keeping the remaining analyses and results private until publication.
